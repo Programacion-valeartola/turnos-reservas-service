@@ -58,3 +58,6 @@ turnos:
     listener-enabled: ${KAFKA_LISTENER_ENABLED:true}
   catedra:
     group-id: ${CATEDRA_GROUP_ID:proyecto-artola}
+  recovery:
+    enabled: ${TURNOS_RECOVERY_ENABLED:true}
+    interval-ms: 60000
