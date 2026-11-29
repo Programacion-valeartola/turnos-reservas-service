@@ -1,9 +1,7 @@
 package com.valeartola.turnos.infrastructure.web;
 
-import com.valeartola.turnos.domain.ports.in.ConfirmHoldUseCase;
-import com.valeartola.turnos.domain.ports.in.GetMyReservationsUseCase;
-import com.valeartola.turnos.domain.ports.in.StartReservationUseCase;
-import com.valeartola.turnos.domain.ports.in.SubmitPhoneUseCase;
+import com.valeartola.turnos.domain.ports.in.*;
+import com.valeartola.turnos.infrastructure.web.dto.CancelReservationRequest;
 import com.valeartola.turnos.infrastructure.web.dto.PhoneRequest;
 import com.valeartola.turnos.infrastructure.web.dto.ReservationResponse;
 import com.valeartola.turnos.infrastructure.web.dto.StartReservationRequest;
@@ -26,6 +24,7 @@ public class ReservationController {
     private final ConfirmHoldUseCase confirmHold;
     private final SubmitPhoneUseCase submitPhone;
     private final GetMyReservationsUseCase getMyReservations;
+    private final CancelReservationUseCase cancelReservation;
 
     /** El usuario sale del token ("sub"); el body solo trae el turno elegido. */
     @PostMapping
@@ -61,5 +60,13 @@ public class ReservationController {
     @GetMapping("/{id}")
     public ReservationResponse findOne(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
         return ReservationResponse.from(getMyReservations.findOne(jwt.getSubject(), id));
+    }
+
+    /** Cancela una reserva confirmada propia. El motivo es opcional. */
+    @PostMapping("/{id}/cancel")
+    public ReservationResponse cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                                      @Valid @RequestBody(required = false) CancelReservationRequest request) {
+        String reason = request == null ? null : request.reason();
+        return ReservationResponse.from(cancelReservation.cancel(jwt.getSubject(), id, reason));
     }
 }
