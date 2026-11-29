@@ -1,18 +1,24 @@
 package com.valeartola.turnos.infrastructure.web;
 
 import com.valeartola.turnos.domain.exception.*;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Traduce los errores a respuestas problem+json con un "code" estable,
  * igual que el contrato de la cátedra. Nunca devuelve los valores enviados.
  */
+@Slf4j
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
@@ -115,6 +121,35 @@ public class ApiExceptionHandler {
         };
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, e.getMessage());
         problem.setProperty("code", e.getError().name());
+        return problem;
+    }
+
+    @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
+    public ProblemDetail handleBadParameter(Exception e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "Falta un parámetro obligatorio o tiene un formato inválido");
+        problem.setProperty("code", "VALIDATION_ERROR");
+        return problem;
+    }
+
+    /**
+     * Último recurso: cualquier error no previsto se informa de forma uniforme,
+     * sin detalles internos. Los errores propios de Spring (404, 405, etc.) conservan su respuesta.
+     */
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleUnexpected(Exception e) {
+        if (e instanceof ErrorResponse errorResponse) {
+            return errorResponse.getBody();
+        }
+        if (e instanceof AccessDeniedException) {
+            ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Acceso denegado");
+            problem.setProperty("code", "ACCESS_DENIED");
+            return problem;
+        }
+        log.error("Error inesperado", e);   // el detalle queda solo en el log del servidor
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,
+                "Ocurrió un error inesperado. Intente nuevamente más tarde.");
+        problem.setProperty("code", "INTERNAL_ERROR");
         return problem;
     }
 }

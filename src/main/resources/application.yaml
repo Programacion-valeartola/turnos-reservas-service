@@ -23,6 +23,10 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        max.block.ms: 5000          # espera máxima si el broker no está disponible
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000  # tiempo total para confirmar un envío
     listener:
       ack-mode: record
 
