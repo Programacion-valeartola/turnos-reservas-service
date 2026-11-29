@@ -95,6 +95,14 @@ public class ApiExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(MessagingUnavailableException.class)
+    public ProblemDetail handleMessagingUnavailable(MessagingUnavailableException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                "No se pudo enviar la información a la cátedra. Intente nuevamente.");
+        problem.setProperty("code", MessagingUnavailableException.CODE);
+        return problem;
+    }
+
     @ExceptionHandler(CatedraException.class)
     public ProblemDetail handleCatedra(CatedraException e) {
         HttpStatus status = switch (e.getError()) {

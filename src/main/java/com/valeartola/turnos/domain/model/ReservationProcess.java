@@ -108,6 +108,15 @@ public record ReservationProcess(
         return withStatus(ReservationStatus.CANCELLED, reason);
     }
 
+    /** PHONE_REQUESTED → PHONE_SUBMITTED: se publicó el teléfono; se espera el resultado. */
+    public ReservationProcess phoneSubmitted() {
+        requireStatus(ReservationStatus.PHONE_REQUESTED);
+        if (requestEventId == null) {
+            throw new IllegalStateException("No hay un pedido de teléfono al que responder");
+        }
+        return withStatus(ReservationStatus.PHONE_SUBMITTED, null);
+    }
+
     private void requireInProgress() {
         if (status.isFinal() || status == ReservationStatus.CONFIRMED) {
             throw new IllegalStateException("El proceso ya no está en curso: " + status);

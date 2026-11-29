@@ -94,4 +94,15 @@ class ReservationProcessTest {
     void soloSePuedeCancelarUnaReservaConfirmada() {
         assertThatThrownBy(() -> created.cancelled("motivo")).isInstanceOf(IllegalStateException.class);
     }
+
+    @Test
+    void alEnviarElTelefonoPasaAPhoneSubmitted() {
+        ReservationProcess submitted = created
+                .withHold(new Hold("hold-1", "process-1", "HELD", Instant.now()))
+                .phoneRequested("request-event-8a31", null)
+                .phoneSubmitted();
+
+        assertThat(submitted.status()).isEqualTo(ReservationStatus.PHONE_SUBMITTED);
+        assertThat(submitted.requestEventId()).isEqualTo("request-event-8a31");
+    }
 }

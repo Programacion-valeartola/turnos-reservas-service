@@ -2,6 +2,8 @@ package com.valeartola.turnos.infrastructure.web;
 
 import com.valeartola.turnos.domain.ports.in.ConfirmHoldUseCase;
 import com.valeartola.turnos.domain.ports.in.StartReservationUseCase;
+import com.valeartola.turnos.domain.ports.in.SubmitPhoneUseCase;
+import com.valeartola.turnos.infrastructure.web.dto.PhoneRequest;
 import com.valeartola.turnos.infrastructure.web.dto.ReservationResponse;
 import com.valeartola.turnos.infrastructure.web.dto.StartReservationRequest;
 import jakarta.validation.Valid;
@@ -24,6 +26,7 @@ public class ReservationController {
 
     private final StartReservationUseCase startReservation;
     private final ConfirmHoldUseCase confirmHold;
+    private final SubmitPhoneUseCase submitPhone;
 
     /** El usuario sale del token ("sub"); el body solo trae el turno elegido. */
     @PostMapping
@@ -38,5 +41,12 @@ public class ReservationController {
     @PostMapping("/{id}/confirm")
     public ReservationResponse confirm(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
         return ReservationResponse.from(confirmHold.confirm(jwt.getSubject(), id));
+    }
+
+    /** Respuesta al pedido de teléfono de la cátedra. */
+    @PostMapping("/{id}/phone")
+    public ReservationResponse submitPhone(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                                           @Valid @RequestBody PhoneRequest request) {
+        return ReservationResponse.from(submitPhone.submitPhone(jwt.getSubject(), id, request.phoneNumber()));
     }
 }

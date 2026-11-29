@@ -56,3 +56,5 @@ turnos:
     actions-topic: ${KAFKA_ACTIONS_TOPIC:alumnos.turnos.acciones.proyecto-artola}
     phone-topic: ${KAFKA_PHONE_TOPIC:catedra.turnos.telefono.proyecto-artola}
     listener-enabled: ${KAFKA_LISTENER_ENABLED:true}
+  catedra:
+    group-id: ${CATEDRA_GROUP_ID:proyecto-artola}
