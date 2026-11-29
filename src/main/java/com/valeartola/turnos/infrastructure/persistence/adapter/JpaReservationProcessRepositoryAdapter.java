@@ -2,12 +2,14 @@ package com.valeartola.turnos.infrastructure.persistence.adapter;
 
 
 import com.valeartola.turnos.domain.model.ReservationProcess;
+import com.valeartola.turnos.domain.model.ReservationStatus;
 import com.valeartola.turnos.domain.ports.out.ReservationProcessRepository;
 import com.valeartola.turnos.infrastructure.persistence.entity.ReservationProcessEntity;
 import com.valeartola.turnos.infrastructure.persistence.repository.ReservationProcessJpaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,6 +39,13 @@ public class JpaReservationProcessRepositoryAdapter implements ReservationProces
     @Override
     public List<ReservationProcess> findByUserId(Long userId) {
         return jpaRepository.findByUserIdOrderByAppointmentDateDescStartTimeDesc(userId).stream()
+                .map(JpaReservationProcessRepositoryAdapter::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<ReservationProcess> findByStatusIn(Collection<ReservationStatus> statuses) {
+        return jpaRepository.findByStatusIn(statuses).stream()
                 .map(JpaReservationProcessRepositoryAdapter::toDomain)
                 .toList();
     }

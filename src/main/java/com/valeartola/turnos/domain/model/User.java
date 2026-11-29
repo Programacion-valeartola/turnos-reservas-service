@@ -29,6 +29,10 @@ public record User(
 
     /** Identificador estable ante la cátedra: no expone login ni email. */
     public String externalPatientId() {
-        return "user-" + id;
+        return externalPatientIdOf(id);
+    }
+
+    public static String externalPatientIdOf(Long userId) {
+        return "user-" + userId;
     }
 }

@@ -1,7 +1,9 @@
 package com.valeartola.turnos.domain.ports.out;
 
 import com.valeartola.turnos.domain.model.ReservationProcess;
+import com.valeartola.turnos.domain.model.ReservationStatus;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,4 +21,7 @@ public interface ReservationProcessRepository {
 
     /** Todos los procesos de un usuario, del turno más reciente al más antiguo. */
     List<ReservationProcess> findByUserId(Long userId);
+
+    /** Procesos en alguno de los estados indicados (para la recuperación). */
+    List<ReservationProcess> findByStatusIn(Collection<ReservationStatus> statuses);
 }
