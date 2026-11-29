@@ -8,6 +8,7 @@ import com.valeartola.turnos.infrastructure.persistence.repository.ReservationPr
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
 /** Adaptador de salida: guarda los procesos de reserva en PostgreSQL. */
@@ -31,6 +32,13 @@ public class JpaReservationProcessRepositoryAdapter implements ReservationProces
     @Override
     public Optional<ReservationProcess> findByIdAndUserId(Long id, Long userId) {
         return jpaRepository.findByIdAndUserId(id, userId).map(JpaReservationProcessRepositoryAdapter::toDomain);
+    }
+
+    @Override
+    public List<ReservationProcess> findByUserId(Long userId) {
+        return jpaRepository.findByUserIdOrderByAppointmentDateDescStartTimeDesc(userId).stream()
+                .map(JpaReservationProcessRepositoryAdapter::toDomain)
+                .toList();
     }
 
     private static ReservationProcessEntity toEntity(ReservationProcess process) {

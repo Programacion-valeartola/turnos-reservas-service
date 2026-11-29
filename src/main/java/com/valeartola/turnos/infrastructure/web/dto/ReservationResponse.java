@@ -14,7 +14,9 @@ public record ReservationResponse(
         @JsonFormat(pattern = "HH:mm") LocalTime startTime,
         String status,
         String holdId,
-        Instant expiresAt
+        Instant expiresAt,
+        Long reservationId,
+        String failureReason
 ) {
     public static ReservationResponse from(ReservationProcess process) {
         return new ReservationResponse(
@@ -24,6 +26,8 @@ public record ReservationResponse(
                 process.startTime(),
                 process.status().name(),
                 process.holdId(),
-                process.expiresAt());
+                process.expiresAt(),
+                process.reservationId(),
+                process.failureReason());
     }
 }
